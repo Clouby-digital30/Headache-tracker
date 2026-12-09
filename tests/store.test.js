@@ -40,6 +40,13 @@ test('a snooze is honoured until it expires', () => {
   assert.equal(backupDue(state), true);
 });
 
+test('a phone at risk of Safari’s storage cap gets a shorter nudge window', () => {
+  const state = withEntries(20);
+  state.lastBackupAt = Date.now() - 6 * 86400000; // 6 days: within the normal 21-day window...
+  assert.equal(backupDue(state, false), false);
+  assert.equal(backupDue(state, true), true); // ...but past the 5-day at-risk one
+});
+
 test('a newly introduced trigger reaches an already-set-up user once', () => {
   const saved = defaultState();
   saved.profile.onboarded = true;

@@ -142,15 +142,23 @@ export function emptyEntry() {
 
 const BACKUP_NUDGE_MIN_ENTRIES = 7; // not worth nagging before there's much to lose
 const BACKUP_NUDGE_DAYS = 21;
+// Safari enforces a 7-day cap on a site's script-writable storage (localStorage
+// included) when it hasn't been opened directly in Safari itself - a web app
+// added to the Home Screen is exempt, but one that hasn't been installed yet
+// is not, so it gets a noticeably shorter nudge window to stay well clear of
+// that cliff: https://groups.google.com/g/tiddlywiki/c/-SX3TiRPVaY/m/Bd39oeP7AgAJ
+const BACKUP_NUDGE_DAYS_AT_RISK = 5;
 
 // Whether it's time to gently remind the user to save a backup: there's
 // something worth keeping, it's been a while (or never), and they haven't
-// just asked to be left alone about it.
-export function backupDue(state) {
+// just asked to be left alone about it. `atRisk` shortens the window for a
+// phone where data could otherwise be cleared automatically (see above).
+export function backupDue(state, atRisk = false) {
   if (Object.keys(state.entries).length < BACKUP_NUDGE_MIN_ENTRIES) return false;
   if (state.backupSnoozedUntil && Date.now() < state.backupSnoozedUntil) return false;
   if (!state.lastBackupAt) return true;
-  return Date.now() - state.lastBackupAt >= BACKUP_NUDGE_DAYS * 86400000;
+  const days = atRisk ? BACKUP_NUDGE_DAYS_AT_RISK : BACKUP_NUDGE_DAYS;
+  return Date.now() - state.lastBackupAt >= days * 86400000;
 }
 
 const arraysEqual = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);

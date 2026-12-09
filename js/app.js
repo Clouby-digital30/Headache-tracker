@@ -267,12 +267,14 @@ function viewToday() {
     ? `<button class="link-row" data-action="open-checkin" data-date="${y}"><span>${T('missedYesterday')}</span><span aria-hidden="true">›</span></button>`
     : '';
 
-  const backupNote = backupDue(state)
+  const atRisk = backupAtRisk();
+  const backupNote = backupDue(state, atRisk)
     ? `<div class="card backup-nudge">
         <p class="eyebrow">${T('backupKeepSafe')}</p>
-        <p>${T(state.lastBackupAt ? 'backupFewWeeks' : 'backupNever')} ${T('backupExplain')}</p>
+        <p>${T(state.lastBackupAt ? (atRisk ? 'backupFewDays' : 'backupFewWeeks') : 'backupNever')} ${T(atRisk ? 'backupExplainAtRisk' : 'backupExplain')}</p>
         <div class="btn-row">
           <button class="btn primary" data-action="backup">${T('saveBackupNow')}</button>
+          ${atRisk ? `<button class="btn ghost" data-action="open-install">${T('howToInstall')}</button>` : ''}
           <button class="btn ghost" data-action="snooze-backup">${T('remindLater')}</button>
         </div>
       </div>`
@@ -731,6 +733,10 @@ function viewPaywall() {
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 const isAndroid = () => /Android/.test(navigator.userAgent);
+// iPhone/iPad in Safari (or any iOS browser - all are WebKit) that hasn't
+// been added to the Home Screen: Safari can clear such a site's storage
+// after about a week without a direct visit, so backups matter more urgently.
+const backupAtRisk = () => isIOS() && !isStandalone();
 let deferredInstallPrompt = null;
 
 // Whether to jump straight to the install screen without being asked: only on
@@ -1243,7 +1249,9 @@ const actions = {
     render(true);
   },
   'snooze-backup': () => {
-    state.backupSnoozedUntil = Date.now() + 7 * 86400000;
+    // A shorter snooze when at risk of Safari's storage cap, so it doesn't
+    // push the next nudge past the point where data could already be cleared.
+    state.backupSnoozedUntil = Date.now() + (backupAtRisk() ? 3 : 7) * 86400000;
     commit();
     render(true);
   },
