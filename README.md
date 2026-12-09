@@ -162,4 +162,12 @@ under Settings → Garden & self-care pack, independently of the main license.
   calendar" button in Settings gives a reminder that always fires. Guaranteed push notifications
   would need a small push server.
 - **Data stays on the device.** Clearing browser data removes it, so the app offers backups.
+- **On iPhone, Safari can clear a site's storage on its own**, after about a week without a direct
+  visit to it (it enforces a 7-day cap on script-writable storage for sites not added to the Home
+  Screen: see
+  [this WebKit thread](https://groups.google.com/g/tiddlywiki/c/-SX3TiRPVaY/m/Bd39oeP7AgAJ)). A
+  web app added to the Home Screen is exempt, which is why the install guide (shown automatically,
+  see above) leads with this on iPhone, and why the backup nudge on Today uses a shorter, 5-day
+  window - instead of the normal 21 - and mentions this directly whenever the phone is an iPhone
+  that hasn't been installed yet.
 - Clary is a diary, not a medical device. Patterns are associations, not diagnoses.

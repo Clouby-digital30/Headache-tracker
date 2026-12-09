@@ -43,10 +43,15 @@ const UI = {
   missedYesterday: { en: 'Missed yesterday? Fill it in now', nl: 'Gisteren gemist? Vul het nu in' },
   backupKeepSafe: { en: 'Keep your data safe', nl: 'Bescherm je gegevens' },
   backupFewWeeks: { en: 'It has been a few weeks since your last backup.', nl: 'Het is alweer een paar weken geleden sinds je laatste back-up.' },
+  backupFewDays: { en: 'It has been a few days since your last backup.', nl: 'Het is alweer een paar dagen geleden sinds je laatste back-up.' },
   backupNever: { en: 'You have not saved a backup yet.', nl: 'Je hebt nog geen back-up gemaakt.' },
   backupExplain: {
     en: 'Everything here lives only on this device, so it is worth saving one now and then.',
     nl: 'Alles hier staat alleen op dit toestel, dus het is goed om er af en toe eentje te maken.',
+  },
+  backupExplainAtRisk: {
+    en: 'On iPhone, Safari can clear a site’s data after about a week without opening it directly - unless Clary is added to your Home Screen, which keeps it safe. Save a backup now either way.',
+    nl: 'Op iPhone kan Safari de gegevens van een website wissen na ongeveer een week zonder dat je de site rechtstreeks opent - tenzij Clary op je beginscherm staat, dan blijft het veilig. Maak sowieso nu een back-up.',
   },
   saveBackupNow: { en: 'Save backup now', nl: 'Maak nu een back-up' },
   remindLater: { en: 'Remind me later', nl: 'Herinner me later' },
@@ -419,8 +424,8 @@ const UI = {
   },
   myData: { en: 'My data', nl: 'Mijn gegevens' },
   dataLivesHere: {
-    en: 'Your records live only on this device. Save a backup now and then, and use it to move to a new phone.',
-    nl: 'Je gegevens staan alleen op dit toestel. Maak af en toe een back-up, en gebruik die om over te zetten naar een nieuwe telefoon.',
+    en: 'Your records live only on this device. Save a backup now and then, and use it to move to a new phone. On iPhone specifically, Safari can also clear a site’s data after about a week of not opening it directly, unless Clary is added to your Home Screen - another good reason to do both.',
+    nl: 'Je gegevens staan alleen op dit toestel. Maak af en toe een back-up, en gebruik die om over te zetten naar een nieuwe telefoon. Op iPhone kan Safari de gegevens van een website bovendien wissen na ongeveer een week zonder dat je de site rechtstreeks opent, tenzij Clary op je beginscherm staat - nog een goede reden om beide te doen.',
   },
   lastBackupNever: { en: 'You have not saved a backup yet.', nl: 'Je hebt nog geen back-up gemaakt.' },
   lastBackupToday: { en: 'Last backup: today.', nl: 'Laatste back-up: vandaag.' },
@@ -506,8 +511,8 @@ const UI = {
   installAlready: { en: 'Clary is already installed on this device.', nl: 'Clary staat al geïnstalleerd op dit toestel.' },
   installAndroidButton: { en: 'Install Clary', nl: 'Installeer Clary' },
   installWhy: {
-    en: 'Daily reminders only work reliably from the installed app, and it opens faster, full-screen, without the browser bar.',
-    nl: 'Dagelijkse herinneringen werken alleen betrouwbaar vanuit de geïnstalleerde app, en hij opent sneller, schermvullend, zonder de browserbalk.',
+    en: 'On iPhone, this is the single most important step: Safari can otherwise clear a site’s data after about a week without a direct visit, and an installed app is exempt from that. Daily reminders also only work reliably from the installed app, and it opens faster, full-screen, without the browser bar.',
+    nl: 'Op iPhone is dit de belangrijkste stap: Safari kan anders de gegevens van een website wissen na ongeveer een week zonder rechtstreeks bezoek, en een geïnstalleerde app is daarvan uitgezonderd. Dagelijkse herinneringen werken bovendien alleen betrouwbaar vanuit de geïnstalleerde app, en hij opent sneller, schermvullend, zonder de browserbalk.',
   },
   installIosTitle: { en: 'On iPhone or iPad (in Safari)', nl: 'Op iPhone of iPad (in Safari)' },
   installIosStep1: { en: 'Tap the Share icon at the bottom of the screen.', nl: 'Tik op het deel-icoon onderaan het scherm.' },
