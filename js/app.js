@@ -321,6 +321,9 @@ function viewCheckin() {
   const tracked = s.trackedTriggers.map((id) => [id, labelOf(id)]);
   const h = d.headache;
 
+  // Shown the moment a headache is logged - not tucked under "More detail",
+  // so the detail that actually belongs to today's headache is answered
+  // right there instead of needing a second trip to the bottom of the form.
   const headacheQuick = h.had ? `
     <div class="sub">
       <label class="field"><span>${T('howStrongWorst')} <output id="intensity-out">${h.intensity}</output>/10</span>
@@ -330,20 +333,17 @@ function viewCheckin() {
         <button type="button" class="link-inline" data-action="open-idm">${T('idmLinkText')}</button></div>
       <div class="field"><span>${T('howDidItStart')}</span>${chips('headache.onset', L(ONSET), h.onset, false)}</div>
       ${h.onset === 'sudden' ? `<p class="hint warning">${T('suddenOnsetWarning')}</p>` : ''}
+      <div class="field"><span>${T('howLongDidItLast')}</span>${chips('headache.duration', L(DURATIONS), h.duration, false)}</div>
+      <div class="field"><span>${T('whereDidYouFeelIt')}</span>${chips('headache.locations', L(LOCATIONS), h.locations, true)}</div>
+      <div class="field"><span>${T('whatCameWithIt')}</span>${chips('headache.symptoms', L(HEADACHE_SYMPTOMS), h.symptoms, true)}</div>
+      <div class="field"><span>${T('howMuchAffect')}</span>${chips('headache.impact', L(IMPACT), h.impact, false)}</div>
+      <div class="field"><span>${T('didYouTakeAnything')}</span>${chips('headache.meds', s.meds.map((m) => [m, m]), h.meds, true)}</div>
+      ${h.meds.length ? `<div class="field"><span>${T('didItHelp')}</span>${chips('headache.relief', L(RELIEF), h.relief, false)}</div>` : ''}
     </div>` : '';
-
-  const headacheMore = h.had ? `
-    <div class="field"><span>${T('howLongDidItLast')}</span>${chips('headache.duration', L(DURATIONS), h.duration, false)}</div>
-    <div class="field"><span>${T('whereDidYouFeelIt')}</span>${chips('headache.locations', L(LOCATIONS), h.locations, true)}</div>
-    <div class="field"><span>${T('whatCameWithIt')}</span>${chips('headache.symptoms', L(HEADACHE_SYMPTOMS), h.symptoms, true)}</div>
-    <div class="field"><span>${T('howMuchAffect')}</span>${chips('headache.impact', L(IMPACT), h.impact, false)}</div>
-    <div class="field"><span>${T('didYouTakeAnything')}</span>${chips('headache.meds', s.meds.map((m) => [m, m]), h.meds, true)}</div>
-    ${h.meds.length ? `<div class="field"><span>${T('didItHelp')}</span>${chips('headache.relief', L(RELIEF), h.relief, false)}</div>` : ''}` : '';
 
   const more = ui.showMore ? `
     <div class="card">
       <h3>${T('moreDetail')}</h3>
-      ${headacheMore}
       ${s.trackMeno ? `<div class="field"><span>${T('menopauseSymptoms')}</span>${chips('meno', L(MENO_SYMPTOMS), d.meno, true)}</div>` : ''}
       ${s.usesHrt ? `<div class="field"><span>${T('didYouTakeHrt')}</span>${chips('hrt', [['yes', T('yes')], ['no', T('no')]], d.hrt ? 'yes' : 'no', false)}</div>` : ''}
       <label class="field"><span>${T('hoursOfSleep')}</span>
