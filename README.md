@@ -131,7 +131,7 @@ To go live:
    VAT/sales tax collection and remittance for you.
 2. Create a product named "Clary", one-time purchase, price €14.99. Under "Pay what you want", set
    a minimum if you want to allow paying more.
-3. On that product's **Content** tab, turn on **"Generate a unique license key per sale"**.
+3. On that product's **Content** tab, choose **Insert → License key** (this gives every sale its own key).
 4. Copy the checkout URL (the product's public page) into `js/license.js` as `BUY_URL`.
 5. Find the product's **id** (not its checkout slug) - visible in the product's edit-page URL, or
    via `GET https://api.gumroad.com/v2/products` with your account's access token - and put it in

@@ -4,8 +4,8 @@
 // requires a secret key, which can't be kept safe in client-side code).
 //
 // Setup (see README "Selling Clary"):
-// 1. On gumroad.com, create the product and turn on "Generate a unique
-//    license key per sale" (Product -> Content tab).
+// 1. On gumroad.com, create the product and add a License key block to it
+//    (Product -> Content tab -> Insert -> License key).
 // 2. Copy the product's checkout URL into BUY_URL below.
 // 3. Copy the product's id (Product -> Share -> the long id in the URL, or
 //    via the Gumroad API) into PRODUCT_ID below - this is NOT the checkout
@@ -13,9 +13,9 @@
 // 4. Repeat for the optional "Garden & self-care" pack with PACK_BUY_URL /
 //    PACK_PRODUCT_ID.
 const GUMROAD_VERIFY_URL = 'https://api.gumroad.com/v2/licenses/verify';
-export const BUY_URL = 'https://REPLACE-ME.gumroad.com/l/REPLACE-WITH-PRODUCT-SLUG';
+export const BUY_URL = 'https://cloudify1.gumroad.com/l/clary';
 export const PACK_BUY_URL = 'https://REPLACE-ME.gumroad.com/l/REPLACE-WITH-PACK-SLUG';
-const PRODUCT_ID = 'REPLACE-WITH-GUMROAD-PRODUCT-ID';
+const PRODUCT_ID = 'PVLw1E9S04no61P4lHmWig==';
 const PACK_PRODUCT_ID = 'REPLACE-WITH-GUMROAD-PACK-PRODUCT-ID';
 
 // Free check-ins before a license is required. Matches the point at which
