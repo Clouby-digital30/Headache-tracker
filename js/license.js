@@ -5,18 +5,42 @@
 //
 // Setup (see README "Selling Clary"):
 // 1. On gumroad.com, create the product and add a License key block to it
-//    (Product -> Content tab -> Insert -> License key).
-// 2. Copy the product's checkout URL into BUY_URL below.
-// 3. Copy the product's id (Product -> Share -> the long id in the URL, or
-//    via the Gumroad API) into PRODUCT_ID below - this is NOT the checkout
-//    slug, and is required on every verify call.
-// 4. Repeat for the optional "Garden & self-care" pack with PACK_BUY_URL /
+//    (Product -> Content tab -> Insert -> License key). The block also shows
+//    the product id.
+// 2. Put each product's checkout URL and product id in PRODUCTS below (the
+//    id is NOT the checkout slug, and is required on every verify call).
+// 3. Repeat for the optional "Garden & self-care" pack with PACK_BUY_URL /
 //    PACK_PRODUCT_ID.
 const GUMROAD_VERIFY_URL = 'https://api.gumroad.com/v2/licenses/verify';
-export const BUY_URL = 'https://cloudify1.gumroad.com/l/clary';
+
+// Clary is sold as two Gumroad products with the same content: one priced in
+// euros (EU/rest of world) and one in dollars (US/Canada/Latin America). A
+// key from either unlocks the app, so verification tries both.
+export const PRODUCTS = {
+  eu: { id: 'PVLw1E9S04no61P4lHmWig==', url: 'https://cloubydigital.gumroad.com/l/clary' },
+  us: { id: 'twZrlWTTckaN7HUFe3mcXw==', url: 'https://cloubydigital.gumroad.com/l/clary-us' },
+};
 export const PACK_BUY_URL = 'https://REPLACE-ME.gumroad.com/l/REPLACE-WITH-PACK-SLUG';
-const PRODUCT_ID = 'PVLw1E9S04no61P4lHmWig==';
 const PACK_PRODUCT_ID = 'REPLACE-WITH-GUMROAD-PACK-PRODUCT-ID';
+
+function deviceTimezone() {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; }
+}
+
+// Which checkout to send a buyer to. Only the device's timezone is used (no
+// location or IP lookup): the Americas get the dollar checkout, everyone
+// else the euro one.
+export function buyRegion(timezone = deviceTimezone()) {
+  return /^America\//.test(timezone) || /^(US|Canada)\//.test(timezone) || timezone === 'Pacific/Honolulu' ? 'us' : 'eu';
+}
+
+export const buyUrl = (timezone) => PRODUCTS[buyRegion(timezone)].url;
+
+// Product ids to try for a key, the buyer's likely checkout first.
+function productOrder(preferred) {
+  const ids = [PRODUCTS.eu.id, PRODUCTS.us.id];
+  return preferred && ids.includes(preferred) ? [preferred, ...ids.filter((id) => id !== preferred)] : ids;
+}
 
 // Free check-ins before a license is required. Matches the point at which
 // pattern recognition itself switches on, so the trial ends right after the
@@ -50,18 +74,31 @@ function purchaseValid(data) {
   return !p.refunded && !p.chargebacked && !p.subscription_cancelled_at && !p.subscription_failed_at;
 }
 
+// Asks each Clary product in turn whether it knows this key. Gumroad answers
+// 404 for a key that belongs to a different product, and only the product
+// that owns the key counts the use.
+async function verifyAny(key, incrementUsesCount, preferredId) {
+  let last = { ok: false, data: {} };
+  for (const id of productOrder(preferredId)) {
+    const res = await verify(id, key, incrementUsesCount);
+    if (res.ok && res.data && res.data.success) return { ...res, productId: id };
+    last = res;
+  }
+  return last;
+}
+
 // Activates a key on this device and stores the result on state.license.
 // Returns { ok: true } or { ok: false, error }.
 export async function applyLicenseKey(state, rawKey) {
   const key = rawKey.trim();
   if (!key) return { ok: false, error: 'empty' };
   try {
-    const { ok, data } = await verify(PRODUCT_ID, key, true);
+    const { ok, data, productId } = await verifyAny(key, true, PRODUCTS[buyRegion()].id);
     if (!ok || !purchaseValid(data)) {
       state.license = { key, valid: false };
-      return { ok: false, error: data.message || null };
+      return { ok: false, error: (data && data.message) || null };
     }
-    state.license = { key, valid: true };
+    state.license = { key, valid: true, productId };
     return { ok: true };
   } catch {
     return { ok: false, error: null, network: true };
@@ -74,8 +111,9 @@ export async function revalidate(state) {
   const lic = state.license;
   if (!lic || !lic.key || lic.grandfathered) return;
   try {
-    const { ok, data } = await verify(PRODUCT_ID, lic.key, false);
-    state.license.valid = ok && purchaseValid(data);
+    const { ok, data, productId } = await verifyAny(lic.key, false, lic.productId);
+    lic.valid = ok && purchaseValid(data);
+    if (productId) lic.productId = productId;
   } catch {
     // offline or the API is down: keep the last known status
   }

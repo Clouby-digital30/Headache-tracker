@@ -19,7 +19,7 @@ import { download, toCsv, downloadSvgAsPng } from './export.js';
 import { t, LOCALE } from './i18n.js';
 import * as reminders from './reminders.js';
 import {
-  BUY_URL, PACK_BUY_URL, TRIAL_LIMIT, trialUsed, isLicensed, trialExhausted, applyLicenseKey, revalidate,
+  buyUrl, PACK_BUY_URL, TRIAL_LIMIT, trialUsed, isLicensed, trialExhausted, applyLicenseKey, revalidate,
   isPackUnlocked, applyPackKey, revalidatePack,
 } from './license.js';
 
@@ -1096,7 +1096,7 @@ const actions = {
     deferredInstallPrompt = null;
     render(true);
   },
-  buy: () => window.open(BUY_URL, '_blank', 'noopener'),
+  buy: () => window.open(buyUrl(), '_blank', 'noopener'),
   'activate-license': async () => {
     const input = document.getElementById('license-key');
     const key = input ? input.value : (ui.licenseKeyDraft || '');

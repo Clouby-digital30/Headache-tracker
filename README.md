@@ -96,7 +96,8 @@ npm start        # python3 -m http.server 8080
 npm test         # tests for the pattern recognition
 ```
 
-To publish, host the folder on any static host with HTTPS, such as GitHub Pages.
+To publish, host the folder on any static host with HTTPS. Clary is hosted on Cloudflare Pages,
+which deploys every push to `main` (no build command, output directory `/`).
 
 ## Structure
 
@@ -116,33 +117,38 @@ To publish, host the folder on any static host with HTTPS, such as GitHub Pages.
 
 ## Selling Clary
 
-Pricing is a one-time **€14.99**, with buyers free to pay more if they choose, sold through
-**Gumroad**. There is still no server: the license check calls Gumroad's public
-`/v2/licenses/verify` endpoint straight from the browser - no secret key involved, unlike some
-alternatives (Payhip, for one, requires a secret key on every license call, which can't be kept
-safe in client-side code, so it was ruled out for this no-backend app). A saved state from before
-licensing existed is grandfathered in automatically (anyone who already has check-ins when they
-first open this version is never asked to pay).
+Clary is sold through **Gumroad** (store: cloubydigital.gumroad.com) as two products with the
+same content, because Gumroad always adds VAT or sales tax on top of the price:
 
-To go live:
+| Product | Checkout | Price | What the buyer pays |
+| --- | --- | --- | --- |
+| EU / rest of world | `/l/clary` | €10.74 | €12.99 in the Netherlands (21% VAT added by Gumroad) |
+| US / Canada / Latin America | `/l/clary-us` | $14.99 | $14.99, plus sales tax in states that charge it |
 
-1. At [gumroad.com](https://gumroad.com), create an account/store (this is also where payout
-   details and the Clouby Digital seller profile live). Gumroad is merchant of record and handles
-   VAT/sales tax collection and remittance for you.
-2. Create a product named "Clary", one-time purchase, price €14.99. Under "Pay what you want", set
-   a minimum if you want to allow paying more.
-3. On that product's **Content** tab, choose **Insert → License key** (this gives every sale its own key).
-4. Copy the checkout URL (the product's public page) into `js/license.js` as `BUY_URL`.
-5. Find the product's **id** (not its checkout slug) - visible in the product's edit-page URL, or
-   via `GET https://api.gumroad.com/v2/products` with your account's access token - and put it in
-   `js/license.js` as `PRODUCT_ID`.
-6. Commit, push, and let GitHub Pages redeploy.
+Both auto-apply a launch discount for the first 50 sales (`LAUNCH`: €2.48 off, so €9.99 incl. Dutch
+VAT; `LAUNCHUS`: $5 off, so $9.99).
+
+There is still no server: the license check calls Gumroad's public `/v2/licenses/verify` endpoint
+straight from the browser - no secret key involved, unlike some alternatives (Payhip, for one,
+requires a secret key on every license call, which can't be kept safe in client-side code). Clary
+asks both products whether they know a key, so a key from either checkout unlocks it, and the "Buy"
+button picks the checkout from the device's timezone only (the Americas get the dollar one). A
+saved state from before licensing existed is grandfathered in automatically (anyone who already
+has check-ins when they first open this version is never asked to pay).
+
+To set up another product the same way:
+
+1. Create it on Gumroad as a one-time digital product.
+2. On its **Content** tab, choose **Insert → License key** (this gives every sale its own key).
+   The block also shows the product's **id**.
+3. Add its checkout URL and product id to `PRODUCTS` in `js/license.js`.
+4. Commit and push; the host redeploys.
 
 A buyer pays, gets the license key by email and on the receipt page, and pastes it into Clary
-under Settings → License (or on the paywall they land on after their 14th check-in). No further
-setup is needed on your side after that; Gumroad handles receipts, tax and refunds, and a refunded
-or charged-back purchase's key simply stops validating on its own (Clary checks the `purchase`
-object Gumroad returns, not just whether the key itself exists).
+under Settings → License (or on the paywall they land on after their 14th check-in). Gumroad
+handles receipts, tax and refunds, and a refunded or charged-back purchase's key simply stops
+validating on its own (Clary checks the `purchase` object Gumroad returns, not just whether the key
+itself exists).
 
 Gumroad license keys aren't limited to a fixed number of devices the way some other platforms'
 are, so there's no "activation slot" to manage - Settings' "Remove license from this device" simply
@@ -156,7 +162,7 @@ A second, separate one-time purchase (**€2.99** suggested), unlocking: three e
 exercises for an active headache, short menopause-education notes) mixed into the daily card. It
 has no free trial and no grandfathering - it is new, so nobody already owns it by default.
 
-To go live, repeat steps 1-5 above for a second Gumroad product (e.g. "Clary - Garden & self-care
+To go live, repeat the steps above for a separate Gumroad product (e.g. "Clary - Garden & self-care
 pack"), putting its checkout URL and product id in `js/license.js` as `PACK_BUY_URL` and
 `PACK_PRODUCT_ID`. A buyer activates it the same way, under Settings → Garden & self-care pack,
 independently of the main license.

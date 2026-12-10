@@ -534,7 +534,7 @@ const UI = {
   activate: { en: 'Activate', nl: 'Activeren' },
   activating: { en: 'Activating…', nl: 'Activeren…' },
   activateSuccess: { en: 'Clary is unlocked. Thank you!', nl: 'Clary is ontgrendeld. Dank je wel!' },
-  buyClary: { en: 'Buy Clary (€14.99)', nl: 'Koop Clary (€14,99)' },
+  buyClary: { en: 'Buy Clary', nl: 'Koop Clary' },
   removeLicense: { en: 'Remove license from this device', nl: 'Verwijder licentie van dit toestel' },
   confirmRemoveLicense: {
     en: 'Remove this license from this device? You can paste the same key in again at any time to unlock it here once more.',
