@@ -46,9 +46,9 @@ export function defaultState() {
     backupSnoozedUntil: null, // timestamp (ms): don't remind before this
     installSnoozedUntil: null, // timestamp (ms): don't auto-show the install screen before this
     medRefillResetAt: {}, // { [medication name]: 'YYYY-MM-DD' of the last "I've refilled" tap }
-    license: { key: null, instanceId: null, valid: false }, // see js/license.js
+    license: { key: null, valid: false }, // see js/license.js
     packs: { // optional paid add-ons, each its own license key; see js/license.js
-      gardenCare: { key: null, instanceId: null, valid: false }, // extra flower species + self-care cards
+      gardenCare: { key: null, valid: false }, // extra flower species + self-care cards
     },
   };
 }
@@ -94,7 +94,7 @@ export function normalize(raw) {
   // never had to pay for.
   const license = raw.license
     ? { ...base.license, ...raw.license }
-    : { key: null, instanceId: null, valid: true, grandfathered: true };
+    : { key: null, valid: true, grandfathered: true };
   // Add-on packs (e.g. "Garden & self-care") are new and never free, so -
   // unlike the main license above - there is no grandfathering: an absent
   // pack is simply not owned.

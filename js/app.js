@@ -19,8 +19,8 @@ import { download, toCsv, downloadSvgAsPng } from './export.js';
 import { t, LOCALE } from './i18n.js';
 import * as reminders from './reminders.js';
 import {
-  BUY_URL, PACK_BUY_URL, TRIAL_LIMIT, trialUsed, isLicensed, trialExhausted, applyLicenseKey, revalidate, releaseDevice,
-  isPackUnlocked, applyPackKey, revalidatePack, releasePack,
+  BUY_URL, PACK_BUY_URL, TRIAL_LIMIT, trialUsed, isLicensed, trialExhausted, applyLicenseKey, revalidate,
+  isPackUnlocked, applyPackKey, revalidatePack,
 } from './license.js';
 
 let state = load();
@@ -700,7 +700,7 @@ function licenseCard() {
     </div>
     <div class="btn-row">
       <button class="btn primary" data-action="buy">${T('buyClary')}</button>
-      ${isLicensed(state) && !lic.grandfathered ? `<button class="btn ghost" data-action="free-up-device">${T('freeUpDevice')}</button>` : ''}
+      ${isLicensed(state) && !lic.grandfathered ? `<button class="btn ghost" data-action="free-up-device">${T('removeLicense')}</button>` : ''}
     </div>`;
 }
 
@@ -714,7 +714,7 @@ function packCard() {
       <button class="btn ghost" data-action="activate-pack" ${ui.packBusy ? 'disabled' : ''}>${T(ui.packBusy ? 'activating' : 'activate')}</button>
     </div>`}
     <div class="btn-row">
-      ${unlocked ? `<button class="btn ghost" data-action="free-up-pack">${T('freeUpDevice')}</button>` : `<button class="btn primary" data-action="buy-pack">${T('buyPack')}</button>`}
+      ${unlocked ? `<button class="btn ghost" data-action="free-up-pack">${T('removeLicense')}</button>` : `<button class="btn primary" data-action="buy-pack">${T('buyPack')}</button>`}
     </div>`;
 }
 
@@ -1122,9 +1122,13 @@ const actions = {
     }
     render(true);
   },
-  'free-up-device': async () => {
-    if (!confirm(T('confirmFreeUpDevice'))) return;
-    await releaseDevice(state);
+  // Gumroad license keys aren't limited to a fixed number of device "slots"
+  // the way the old Lemon Squeezy ones were, so there is nothing to free up
+  // server-side - this just forgets the key locally, e.g. before handing the
+  // device to someone else. The same key can be pasted in again at any time.
+  'free-up-device': () => {
+    if (!confirm(T('confirmRemoveLicense'))) return;
+    state.license = { key: null, valid: false };
     commit();
     render(true);
   },
@@ -1148,9 +1152,9 @@ const actions = {
     }
     render(true);
   },
-  'free-up-pack': async () => {
-    if (!confirm(T('confirmFreeUpDevice'))) return;
-    await releasePack(state, 'gardenCare');
+  'free-up-pack': () => {
+    if (!confirm(T('confirmRemoveLicense'))) return;
+    state.packs.gardenCare = { key: null, valid: false };
     commit();
     render(true);
   },
