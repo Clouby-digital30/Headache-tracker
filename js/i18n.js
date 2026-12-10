@@ -535,10 +535,10 @@ const UI = {
   activating: { en: 'Activating…', nl: 'Activeren…' },
   activateSuccess: { en: 'Clary is unlocked. Thank you!', nl: 'Clary is ontgrendeld. Dank je wel!' },
   buyClary: { en: 'Buy Clary (€14.99)', nl: 'Koop Clary (€14,99)' },
-  freeUpDevice: { en: 'Free up this device', nl: 'Maak dit toestel vrij' },
-  confirmFreeUpDevice: {
-    en: 'Free up this device’s activation? You can activate again later with the same key.',
-    nl: 'De activering van dit toestel vrijmaken? Je kunt later opnieuw activeren met dezelfde sleutel.',
+  removeLicense: { en: 'Remove license from this device', nl: 'Verwijder licentie van dit toestel' },
+  confirmRemoveLicense: {
+    en: 'Remove this license from this device? You can paste the same key in again at any time to unlock it here once more.',
+    nl: 'Deze licentie van dit toestel verwijderen? Je kunt dezelfde sleutel op elk moment opnieuw plakken om hem hier weer te ontgrendelen.',
   },
   licenseErrorGeneric: { en: 'That license key did not work. Check it and try again.', nl: 'Die licentiesleutel werkte niet. Controleer hem en probeer het opnieuw.' },
   licenseErrorNetwork: { en: 'Could not reach the license server. Check your connection and try again.', nl: 'Kon de licentieserver niet bereiken. Controleer je verbinding en probeer het opnieuw.' },

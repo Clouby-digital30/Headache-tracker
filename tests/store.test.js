@@ -94,7 +94,7 @@ test('a brand-new state is not grandfathered', () => {
 
 test('an existing license is kept as saved, not grandfathered', () => {
   const saved = defaultState();
-  saved.license = { key: 'abc', instanceId: '1', valid: true };
+  saved.license = { key: 'abc', valid: true };
   const loaded = normalize(saved);
   assert.equal(loaded.license.key, 'abc');
   assert.ok(!loaded.license.grandfathered);

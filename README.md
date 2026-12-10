@@ -112,36 +112,42 @@ To publish, host the folder on any static host with HTTPS, such as GitHub Pages.
 | `js/suntime.js` | Day/night/twilight phase for the garden, from a user-chosen timezone |
 | `js/reminders.js`, `sw.js` | Reminders and offline support |
 | `js/export.js` | CSV and backup downloads |
-| `js/license.js` | Trial limit and Lemon Squeezy license checks |
+| `js/license.js` | Trial limit and Gumroad license checks |
 
 ## Selling Clary
 
-Pricing is a one-time **€14.99**, with buyers free to pay more if they choose. There is still no
-server: the license check calls a public license-validation API straight from the browser, and a
-saved state from before this existed is grandfathered in automatically (anyone who already has
-check-ins when they first open this version is never asked to pay).
-
-> **Lemon Squeezy is shutting down** (processing stops 2027-03-31). `js/license.js` still points at
-> its API for now; when migrating to a replacement, update `BUY_URL` *and* `PACK_BUY_URL` there,
-> and swap the `LS_API` constant for the new provider's equivalent activate/validate/deactivate
-> endpoints - both the main license and the add-on pack below share the same `post()` helper, so
-> this is a single, small, well-contained change.
+Pricing is a one-time **€14.99**, with buyers free to pay more if they choose, sold through
+**Gumroad**. There is still no server: the license check calls Gumroad's public
+`/v2/licenses/verify` endpoint straight from the browser - no secret key involved, unlike some
+alternatives (Payhip, for one, requires a secret key on every license call, which can't be kept
+safe in client-side code, so it was ruled out for this no-backend app). A saved state from before
+licensing existed is grandfathered in automatically (anyone who already has check-ins when they
+first open this version is never asked to pay).
 
 To go live:
 
-1. At your chosen provider, create a store (this is also where payout details, VAT handling and
-   the Clouby Digital seller profile live).
-2. Create a product named "Clary", one-time purchase, price €14.99. Under "Pay what you want",
-   set a minimum of €9.99 if you want to allow paying more.
-3. On that product, turn on license keys, with an activation limit generous enough (e.g. 3) that a
-   buyer can use Clary on a couple of their own devices without issue.
-4. Copy the checkout URL and put it in `js/license.js` as `BUY_URL`, replacing the placeholder.
-5. Commit, push, and let GitHub Pages redeploy.
+1. At [gumroad.com](https://gumroad.com), create an account/store (this is also where payout
+   details and the Clouby Digital seller profile live). Gumroad is merchant of record and handles
+   VAT/sales tax collection and remittance for you.
+2. Create a product named "Clary", one-time purchase, price €14.99. Under "Pay what you want", set
+   a minimum if you want to allow paying more.
+3. On that product's **Content** tab, turn on **"Generate a unique license key per sale"**.
+4. Copy the checkout URL (the product's public page) into `js/license.js` as `BUY_URL`.
+5. Find the product's **id** (not its checkout slug) - visible in the product's edit-page URL, or
+   via `GET https://api.gumroad.com/v2/products` with your account's access token - and put it in
+   `js/license.js` as `PRODUCT_ID`.
+6. Commit, push, and let GitHub Pages redeploy.
 
 A buyer pays, gets the license key by email and on the receipt page, and pastes it into Clary
 under Settings → License (or on the paywall they land on after their 14th check-in). No further
-setup is needed on your side after that; the provider handles receipts, VAT and refunds, and a
-refunded key simply stops validating on its own.
+setup is needed on your side after that; Gumroad handles receipts, tax and refunds, and a refunded
+or charged-back purchase's key simply stops validating on its own (Clary checks the `purchase`
+object Gumroad returns, not just whether the key itself exists).
+
+Gumroad license keys aren't limited to a fixed number of devices the way some other platforms'
+are, so there's no "activation slot" to manage - Settings' "Remove license from this device" simply
+forgets the key locally (e.g. before handing the device to someone else); the same key can be
+pasted in again later, on this or another device, at any time.
 
 ### The "Garden & self-care" pack (optional add-on)
 
@@ -150,9 +156,10 @@ A second, separate one-time purchase (**€2.99** suggested), unlocking: three e
 exercises for an active headache, short menopause-education notes) mixed into the daily card. It
 has no free trial and no grandfathering - it is new, so nobody already owns it by default.
 
-To go live, repeat steps 1-4 above for a second product (e.g. "Clary - Garden & self-care pack"),
-and put its checkout URL in `js/license.js` as `PACK_BUY_URL`. A buyer activates it the same way,
-under Settings → Garden & self-care pack, independently of the main license.
+To go live, repeat steps 1-5 above for a second Gumroad product (e.g. "Clary - Garden & self-care
+pack"), putting its checkout URL and product id in `js/license.js` as `PACK_BUY_URL` and
+`PACK_PRODUCT_ID`. A buyer activates it the same way, under Settings → Garden & self-care pack,
+independently of the main license.
 
 ## Good to know
 
