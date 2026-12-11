@@ -732,7 +732,7 @@ function packCard() {
     </div>`;
 }
 
-// Prices are stored as '€12.99' / '$14.99'; Dutch screens use a decimal comma.
+// Prices are stored as '€17.99' / '$19.99'; Dutch screens use a decimal comma.
 const fmtPrice = (v) => (lang() === 'nl' ? v.replace('.', ',') : v);
 
 // An iPhone web app opened from the home screen ignores window.print(): the

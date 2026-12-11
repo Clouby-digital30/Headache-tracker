@@ -16,12 +16,12 @@ const GUMROAD_VERIFY_URL = 'https://api.gumroad.com/v2/licenses/verify';
 // euros (EU/rest of world) and one in dollars (US/Canada/Latin America). A
 // key from either unlocks the app, so verification tries both.
 // Prices are only shown in the app; Gumroad sets the real amount. The euro
-// prices include Dutch VAT (Gumroad adds VAT on top of the €10.74 base).
+// prices include Dutch VAT (Gumroad adds VAT on top of the €14.87 base).
 export const PRODUCTS = {
-  eu: { id: 'PVLw1E9S04no61P4lHmWig==', url: 'https://cloubydigital.gumroad.com/l/clary', price: '€12.99', launchPrice: '€9.99' },
-  us: { id: 'twZrlWTTckaN7HUFe3mcXw==', url: 'https://cloubydigital.gumroad.com/l/clary-us', price: '$14.99', launchPrice: '$9.99' },
+  eu: { id: 'PVLw1E9S04no61P4lHmWig==', url: 'https://cloubydigital.gumroad.com/l/clary', price: '€17.99', launchPrice: '€9.99' },
+  us: { id: 'twZrlWTTckaN7HUFe3mcXw==', url: 'https://cloubydigital.gumroad.com/l/clary-us', price: '$19.99', launchPrice: '$9.99' },
 };
-// Set to false once the launch discount codes (first 50 sales) are used up.
+// Set to false once the launch discount codes (first 100 sales each) are used up.
 export const LAUNCH_OFFER = true;
 // The optional "Garden & self-care" pack, also sold as a euro and a dollar
 // product. The euro price includes Dutch VAT (€3.30 base in Gumroad).

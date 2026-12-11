@@ -155,7 +155,8 @@ test('no trial heads-up once Clary is unlocked or grandfathered', () => {
 });
 
 test('each checkout shows its own prices', () => {
-  assert.equal(productFor('Europe/Amsterdam').price, '€12.99');
+  assert.equal(productFor('Europe/Amsterdam').price, '€17.99');
+  assert.equal(productFor('America/New_York').price, '$19.99');
   assert.equal(productFor('America/New_York').launchPrice, '$9.99');
 });
 
