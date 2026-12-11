@@ -158,3 +158,44 @@ test('each checkout shows its own prices', () => {
   assert.equal(productFor('Europe/Amsterdam').price, '€12.99');
   assert.equal(productFor('America/New_York').launchPrice, '$9.99');
 });
+
+// --- The "Garden & self-care" pack, also a euro and a dollar product ---------
+import { PACK_PRODUCTS, packFor, applyPackKey, revalidatePack, isPackUnlocked } from '../js/license.js';
+
+test('the pack has its own checkout and price per region', () => {
+  assert.equal(packFor('Europe/Amsterdam').url, 'https://cloubydigital.gumroad.com/l/clary-pack');
+  assert.equal(packFor('America/Denver').url, 'https://cloubydigital.gumroad.com/l/clary-pack-us');
+  assert.equal(packFor('Europe/Amsterdam').price, '€3.99');
+  assert.equal(packFor('America/Denver').price, '$3.99');
+  assert.notEqual(PACK_PRODUCTS.eu.id, PRODUCTS.eu.id);
+});
+
+test('a pack key from the dollar checkout unlocks the pack, and only that product counts the use', async () => {
+  const calls = fakeGumroad(PACK_PRODUCTS.us.id, 'PACK-US');
+  const state = defaultState();
+  const res = await applyPackKey(state, 'gardenCare', ' PACK-US ');
+  assert.equal(res.ok, true);
+  assert.equal(isPackUnlocked(state, 'gardenCare'), true);
+  assert.equal(state.packs.gardenCare.productId, PACK_PRODUCTS.us.id);
+  assert.equal(calls.filter((c) => c.increment_uses_count === 'true' && c.product_id === PACK_PRODUCTS.us.id).length, 1);
+});
+
+test('a Clary key does not unlock the pack', async () => {
+  fakeGumroad(PRODUCTS.eu.id, 'CLARY-KEY');
+  const state = defaultState();
+  const res = await applyPackKey(state, 'gardenCare', 'CLARY-KEY');
+  assert.equal(res.ok, false);
+  assert.equal(isPackUnlocked(state, 'gardenCare'), false);
+});
+
+test('revalidatePack turns off a refunded pack key without counting a use, and keeps it when offline', async () => {
+  const state = defaultState();
+  state.packs = { gardenCare: { key: 'PACK-EU', valid: true, productId: PACK_PRODUCTS.eu.id } };
+  globalThis.fetch = async () => { throw new TypeError('Failed to fetch'); };
+  await revalidatePack(state, 'gardenCare');
+  assert.equal(state.packs.gardenCare.valid, true);
+  const calls = fakeGumroad(PACK_PRODUCTS.eu.id, 'PACK-EU', { refunded: true });
+  await revalidatePack(state, 'gardenCare');
+  assert.equal(state.packs.gardenCare.valid, false);
+  assert.ok(calls.every((c) => c.increment_uses_count === 'false'));
+});

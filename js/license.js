@@ -9,8 +9,7 @@
 //    the product id.
 // 2. Put each product's checkout URL and product id in PRODUCTS below (the
 //    id is NOT the checkout slug, and is required on every verify call).
-// 3. Repeat for the optional "Garden & self-care" pack with PACK_BUY_URL /
-//    PACK_PRODUCT_ID.
+// 3. Do the same for the optional "Garden & self-care" pack in PACK_PRODUCTS.
 const GUMROAD_VERIFY_URL = 'https://api.gumroad.com/v2/licenses/verify';
 
 // Clary is sold as two Gumroad products with the same content: one priced in
@@ -24,8 +23,12 @@ export const PRODUCTS = {
 };
 // Set to false once the launch discount codes (first 50 sales) are used up.
 export const LAUNCH_OFFER = true;
-export const PACK_BUY_URL = 'https://REPLACE-ME.gumroad.com/l/REPLACE-WITH-PACK-SLUG';
-const PACK_PRODUCT_ID = 'REPLACE-WITH-GUMROAD-PACK-PRODUCT-ID';
+// The optional "Garden & self-care" pack, also sold as a euro and a dollar
+// product. The euro price includes Dutch VAT (€3.30 base in Gumroad).
+export const PACK_PRODUCTS = {
+  eu: { id: 't1cIxXcA4AG7yqbvIYcCYQ==', url: 'https://cloubydigital.gumroad.com/l/clary-pack', price: '€3.99' },
+  us: { id: 'Jwhxnq0DHt0cYeCeR9mB-w==', url: 'https://cloubydigital.gumroad.com/l/clary-pack-us', price: '$3.99' },
+};
 
 function deviceTimezone() {
   try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; }
@@ -40,10 +43,11 @@ export function buyRegion(timezone = deviceTimezone()) {
 
 export const buyUrl = (timezone) => PRODUCTS[buyRegion(timezone)].url;
 export const productFor = (timezone) => PRODUCTS[buyRegion(timezone)];
+export const packFor = (timezone) => PACK_PRODUCTS[buyRegion(timezone)];
 
 // Product ids to try for a key, the buyer's likely checkout first.
-function productOrder(preferred) {
-  const ids = [PRODUCTS.eu.id, PRODUCTS.us.id];
+function productOrder(products, preferred) {
+  const ids = [products.eu.id, products.us.id];
   return preferred && ids.includes(preferred) ? [preferred, ...ids.filter((id) => id !== preferred)] : ids;
 }
 
@@ -83,12 +87,12 @@ function purchaseValid(data) {
   return !p.refunded && !p.chargebacked && !p.subscription_cancelled_at && !p.subscription_failed_at;
 }
 
-// Asks each Clary product in turn whether it knows this key. Gumroad answers
-// 404 for a key that belongs to a different product, and only the product
-// that owns the key counts the use.
-async function verifyAny(key, incrementUsesCount, preferredId) {
+// Asks each product (euro, dollar) in turn whether it knows this key.
+// Gumroad answers 404 for a key that belongs to a different product, and only
+// the product that owns the key counts the use.
+async function verifyAny(products, key, incrementUsesCount, preferredId) {
   let last = { ok: false, data: {} };
-  for (const id of productOrder(preferredId)) {
+  for (const id of productOrder(products, preferredId)) {
     const res = await verify(id, key, incrementUsesCount);
     if (res.ok && res.data && res.data.success) return { ...res, productId: id };
     last = res;
@@ -102,7 +106,7 @@ export async function applyLicenseKey(state, rawKey) {
   const key = rawKey.trim();
   if (!key) return { ok: false, error: 'empty' };
   try {
-    const { ok, data, productId } = await verifyAny(key, true, PRODUCTS[buyRegion()].id);
+    const { ok, data, productId } = await verifyAny(PRODUCTS, key, true, productFor().id);
     if (!ok || !purchaseValid(data)) {
       state.license = { key, valid: false };
       return { ok: false, error: (data && data.message) || null };
@@ -120,7 +124,7 @@ export async function revalidate(state) {
   const lic = state.license;
   if (!lic || !lic.key || lic.grandfathered) return;
   try {
-    const { ok, data, productId } = await verifyAny(lic.key, false, lic.productId);
+    const { ok, data, productId } = await verifyAny(PRODUCTS, lic.key, false, lic.productId);
     lic.valid = ok && purchaseValid(data);
     if (productId) lic.productId = productId;
   } catch {
@@ -138,12 +142,12 @@ export async function applyPackKey(state, packId, rawKey) {
   if (!key) return { ok: false, error: 'empty' };
   state.packs = state.packs || {};
   try {
-    const { ok, data } = await verify(PACK_PRODUCT_ID, key, true);
+    const { ok, data, productId } = await verifyAny(PACK_PRODUCTS, key, true, packFor().id);
     if (!ok || !purchaseValid(data)) {
       state.packs[packId] = { key, valid: false };
-      return { ok: false, error: data.message || null };
+      return { ok: false, error: (data && data.message) || null };
     }
-    state.packs[packId] = { key, valid: true };
+    state.packs[packId] = { key, valid: true, productId };
     return { ok: true };
   } catch {
     return { ok: false, error: null, network: true };
@@ -154,8 +158,9 @@ export async function revalidatePack(state, packId) {
   const lic = state.packs && state.packs[packId];
   if (!lic || !lic.key) return;
   try {
-    const { ok, data } = await verify(PACK_PRODUCT_ID, lic.key, false);
+    const { ok, data, productId } = await verifyAny(PACK_PRODUCTS, lic.key, false, lic.productId);
     lic.valid = ok && purchaseValid(data);
+    if (productId) lic.productId = productId;
   } catch {
     // offline or the API is down: keep the last known status
   }

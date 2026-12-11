@@ -550,7 +550,7 @@ const UI = {
   },
   packUnlocked: { en: 'The Garden & self-care pack is unlocked on this device.', nl: 'Het Tuin- & zelfzorgpakket is ontgrendeld op dit toestel.' },
   packLocked: { en: 'Not yet unlocked.', nl: 'Nog niet ontgrendeld.' },
-  buyPack: { en: 'Buy the pack (€2.99)', nl: 'Koop het pakket (€2,99)' },
+  buyPack: { en: 'Buy the pack ({price})', nl: 'Koop het pakket ({price})' },
   paywallTitle: { en: 'You’ve used your 14 free check-ins', nl: 'Je hebt je 14 gratis check-ins gebruikt' },
   paywallExplain: {
     en: 'Your existing check-ins are safe, and you can still view your calendar, insights and garden. Unlock Clary to keep adding new days.',

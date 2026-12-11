@@ -19,7 +19,7 @@ import { download, toCsv, downloadSvgAsPng } from './export.js';
 import { t, LOCALE } from './i18n.js';
 import * as reminders from './reminders.js';
 import {
-  buyUrl, PACK_BUY_URL, TRIAL_LIMIT, trialUsed, isLicensed, trialExhausted, applyLicenseKey, revalidate,
+  buyUrl, packFor, TRIAL_LIMIT, trialUsed, isLicensed, trialExhausted, applyLicenseKey, revalidate,
   productFor, buyRegion, LAUNCH_OFFER, trialLeft, trialWarning,
   isPackUnlocked, applyPackKey, revalidatePack,
 } from './license.js';
@@ -676,6 +676,7 @@ function viewGarden() {
   const earned = MILESTONES.filter((m) => m.at <= st.total).reverse();
   const dates = Object.keys(state.entries).sort();
   const title = state.profile.gardenName ? esc(state.profile.gardenName) : T('yourGarden');
+  const allSpecies = [...SPECIES, ...packSpecies()].sort((a, b) => a.at - b.at);
   return `<header class="top"><h1>${title}</h1></header>
     <div class="card flush">${gardenScene(st.total, { dates, interactive: true, emptyText: T('gardenEmpty'), extraSpecies: packSpecies(), timezone: gardenTimezone() })}</div>
     ${st.total ? `<p class="hint center">${T('tapAFlower')}</p>` : ''}
@@ -685,12 +686,12 @@ function viewGarden() {
     ${next ? `<div class="card"><p class="eyebrow">${T('nextMilestone')}</p><h2>${esc(next.title[lang()] || next.title.en)}</h2>
       <p>${T(next.at - st.total === 1 ? 'checkinsToGoSingular' : 'checkinsToGoPlural', { n: next.at - st.total })}</p>
       <div class="progress"><span style="width:${Math.round((st.total / next.at) * 100)}%"></span></div></div>` : ''}
-    <div class="card"><h2>${T('flowers')}</h2><div class="species">${[...SPECIES, ...packSpecies()].sort((a, b) => a.at - b.at).map((sp, i) => {
+    <div class="card"><h2>${T('flowers')}</h2><div class="species">${allSpecies.map((sp, i) => {
     const open = st.total >= sp.at;
     return `<div class="sp${open ? '' : ' locked'}"><svg viewBox="-14 -50 28 52" aria-hidden="true">${flower(sp.id, i)}</svg>
-        <span>${open ? esc(sp.name[lang()] || sp.name.en) : T('atCount', { n: sp.at })}</span>
-        ${open && sp.meaning ? `<span class="meaning">${esc(sp.meaning[lang()] || sp.meaning.en)}</span>` : ''}</div>`;
-  }).join('')}</div></div>
+        <span>${open ? esc(sp.name[lang()] || sp.name.en) : T('atCount', { n: sp.at })}</span></div>`;
+  }).join('')}</div>
+    ${allSpecies.filter((sp) => st.total >= sp.at && sp.meaning).map((sp) => `<p class="hint meaning">${esc(sp.meaning[lang()] || sp.meaning.en)}</p>`).join('')}</div>
     ${earned.length ? `<div class="card"><h2>${T('milestones')}</h2><ul class="milestones">${earned.map((m) =>
     `<li><strong>${esc(m.title[lang()] || m.title.en)}</strong><span>${esc(m.text[lang()] || m.text.en)}</span></li>`).join('')}</ul></div>` : ''}
     <div class="card selfcare"><p class="eyebrow">${T('todaysCard')}</p><p class="quote">${esc(cardFor(today()))}</p></div>`;
@@ -725,18 +726,20 @@ function packCard() {
       <button class="btn ghost" data-action="activate-pack" ${ui.packBusy ? 'disabled' : ''}>${T(ui.packBusy ? 'activating' : 'activate')}</button>
     </div>`}
     <div class="btn-row">
-      ${unlocked ? `<button class="btn ghost" data-action="free-up-pack">${T('removeLicense')}</button>` : `<button class="btn primary" data-action="buy-pack">${T('buyPack')}</button>`}
+      ${unlocked ? `<button class="btn ghost" data-action="free-up-pack">${T('removeLicense')}</button>` : `<button class="btn primary" data-action="buy-pack">${T('buyPack', { price: fmtPrice(packFor().price) })}</button>`}
     </div>`;
 }
 
+// Prices are stored as '€12.99' / '$14.99'; Dutch screens use a decimal comma.
+const fmtPrice = (v) => (lang() === 'nl' ? v.replace('.', ',') : v);
+
 // The price for this device's checkout (euro or dollar), with the launch
-// price while the launch offer runs. Dutch uses a decimal comma.
+// price while the launch offer runs.
 function priceLine() {
   const p = productFor();
-  const fmt = (v) => (lang() === 'nl' ? v.replace('.', ',') : v);
   return LAUNCH_OFFER
-    ? T('priceLaunch', { launch: fmt(p.launchPrice), price: fmt(p.price) })
-    : T('priceRegular', { price: fmt(p.price) });
+    ? T('priceLaunch', { launch: fmtPrice(p.launchPrice), price: fmtPrice(p.price) })
+    : T('priceRegular', { price: fmtPrice(p.price) });
 }
 
 function viewPaywall() {
@@ -905,7 +908,7 @@ function viewSettings() {
   }).join('')}
     </div>` : ''}
     <div class="card"><h2>${T('license')}</h2>${licenseCard()}</div>
-    <div class="card"><h2>${T('packTitle')}</h2>${packCard()}</div>
+    ${isLicensed(state) || isPackUnlocked(state, 'gardenCare') ? `<div class="card"><h2>${T('packTitle')}</h2>${packCard()}</div>` : ''}
     <div class="card"><h2>${T('myData')}</h2>
       <p class="hint">${T('dataLivesHere')}</p>
       <p class="hint">${lastBackupText(state.lastBackupAt)}</p>
@@ -1162,7 +1165,7 @@ const actions = {
     commit();
     render(true);
   },
-  'buy-pack': () => window.open(PACK_BUY_URL, '_blank', 'noopener'),
+  'buy-pack': () => window.open(packFor().url, '_blank', 'noopener'),
   'activate-pack': async () => {
     const input = document.getElementById('pack-key');
     const key = input ? input.value : (ui.packKeyDraft || '');

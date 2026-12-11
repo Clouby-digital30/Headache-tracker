@@ -157,15 +157,18 @@ pasted in again later, on this or another device, at any time.
 
 ### The "Garden & self-care" pack (optional add-on)
 
-A second, separate one-time purchase (**€2.99** suggested), unlocking: three extra flower species
+A second, separate one-time purchase (**€3.99** incl. Dutch VAT / **$3.99**), unlocking: three extra flower species
 (interleaved into the garden at 14/45/120 check-ins) and a second set of self-care cards (breathing
 exercises for an active headache, short menopause-education notes) mixed into the daily card. It
-has no free trial and no grandfathering - it is new, so nobody already owns it by default.
+has no free trial and no grandfathering - it is new, so nobody already owns it by default. The
+pack only shows up in Settings once Clary itself is unlocked (or for early testers), so the first
+purchase is always Clary.
 
-To go live, repeat the steps above for a separate Gumroad product (e.g. "Clary - Garden & self-care
-pack"), putting its checkout URL and product id in `js/license.js` as `PACK_BUY_URL` and
-`PACK_PRODUCT_ID`. A buyer activates it the same way, under Settings → Garden & self-care pack,
-independently of the main license.
+Like Clary, it is sold as two Gumroad products, a euro one (cloubydigital.gumroad.com/l/clary-pack,
+€3.30 + VAT) and a dollar one (/l/clary-pack-us, $3.99), listed in `PACK_PRODUCTS` in
+`js/license.js`. The buy button picks the checkout from the device's timezone and a key from either
+product works. A buyer activates it under Settings → Garden & self-care pack, independently of the
+main license.
 
 ## Good to know
 
