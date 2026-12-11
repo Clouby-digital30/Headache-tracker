@@ -557,6 +557,20 @@ const UI = {
     nl: 'Je bestaande check-ins zijn veilig, en je kunt je kalender, inzichten en tuin gewoon blijven bekijken. Ontgrendel Clary om nieuwe dagen te blijven toevoegen.',
   },
   alreadyBought: { en: 'Already bought Clary?', nl: 'Clary al gekocht?' },
+  priceLaunch: { en: 'Launch price {launch} (normally {price}), one-time.', nl: 'Lanceerprijs {launch} (normaal {price}), eenmalig.' },
+  priceRegular: { en: '{price}, one-time.', nl: '{price}, eenmalig.' },
+  perkPayOnce: { en: 'Pay once. No subscription, and nothing is charged later.', nl: 'Eén keer betalen. Geen abonnement, en er wordt later niets afgeschreven.' },
+  perkDataYours: { en: 'Your check-ins stay on your phone and stay yours.', nl: 'Je check-ins blijven op je telefoon en blijven van jou.' },
+  perkAllDevices: { en: 'Your license key also works on your other devices.', nl: 'Je licentiesleutel werkt ook op je andere toestellen.' },
+  priceFineEu: { en: 'Prices include Dutch VAT. The checkout shows the exact amount for your country.', nl: 'Prijzen inclusief Nederlandse btw. Bij het afrekenen zie je het precieze bedrag voor jouw land.' },
+  priceFineUs: { en: 'Sales tax may be added at checkout, depending on your state.', nl: 'Afhankelijk van je staat kan er bij het afrekenen sales tax bij komen.' },
+  trialLeftOne: { en: '1 free check-in left', nl: 'Nog 1 gratis check-in' },
+  trialLeftMany: { en: '{n} free check-ins left', nl: 'Nog {n} gratis check-ins' },
+  trialLeftText: {
+    en: 'After that, a one-time unlock keeps Clary going. Everything you have logged stays visible either way.',
+    nl: 'Daarna houd je Clary in gebruik met een eenmalige ontgrendeling. Alles wat je hebt bijgehouden blijft hoe dan ook zichtbaar.',
+  },
+  unlockClary: { en: 'Unlock Clary', nl: 'Ontgrendel Clary' },
 
   // notifications (also read directly by sw.js via the meta cache)
   notifyTitle: { en: 'How are you feeling today?', nl: 'Hoe voel je je vandaag?' },

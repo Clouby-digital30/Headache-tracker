@@ -20,6 +20,7 @@ import { t, LOCALE } from './i18n.js';
 import * as reminders from './reminders.js';
 import {
   buyUrl, PACK_BUY_URL, TRIAL_LIMIT, trialUsed, isLicensed, trialExhausted, applyLicenseKey, revalidate,
+  productFor, buyRegion, LAUNCH_OFFER, trialLeft, trialWarning,
   isPackUnlocked, applyPackKey, revalidatePack,
 } from './license.js';
 
@@ -292,6 +293,16 @@ function viewToday() {
       <button class="btn ghost" data-action="go" data-view="insights">${T('seeAllInsights')}</button></div>`;
   }
 
+  const left = trialLeft(state);
+  const trialNote = trialWarning(state)
+    ? `<div class="card note">
+        <p class="eyebrow">${left > 0 ? T(left === 1 ? 'trialLeftOne' : 'trialLeftMany', { n: left }) : T('paywallTitle')}</p>
+        <p>${T(left > 0 ? 'trialLeftText' : 'paywallExplain')}</p>
+        <p><strong>${priceLine()}</strong></p>
+        <button class="btn primary" data-action="go" data-view="paywall">${T('unlockClary')}</button>
+      </div>`
+    : '';
+
   const medNote = medDays >= 10
     ? `<div class="card note"><p class="eyebrow">${T('worthMentioning')}</p>
         <p>${T('painRelief30', { n: medDays })}</p></div>`
@@ -306,7 +317,7 @@ function viewToday() {
     : '';
 
   return `<header class="top"><h1>${greeting()}</h1></header>
-    ${hero}${catchUp}${backupNote}${refillNote}
+    ${hero}${trialNote}${catchUp}${backupNote}${refillNote}
     <button class="card garden-peek" data-action="go" data-view="garden" aria-label="${T('openYourGarden')}">
       ${gardenScene(st.total, { emptyText: T('gardenEmpty'), extraSpecies: packSpecies(), timezone: gardenTimezone() })}
       <div class="peek-stats"><span><strong>${st.total}</strong> ${T(st.total === 1 ? 'bloomSingular' : 'bloomPlural')}</span><span><strong>${st.current}</strong> ${T('dayStreak')}</span></div>
@@ -687,7 +698,7 @@ function viewGarden() {
 
 // Shared by Settings and the paywall: current status, a key-entry form, and
 // a buy link. ui.licenseBusy/ui.licenseMsg hold the in-flight activate state.
-function licenseCard() {
+function licenseCard(showBuy = true) {
   const lic = state.license;
   const status = isLicensed(state)
     ? `<p>${T('licenseUnlocked')}</p>`
@@ -699,7 +710,7 @@ function licenseCard() {
       <button class="btn ghost" data-action="activate-license" ${ui.licenseBusy ? 'disabled' : ''}>${T(ui.licenseBusy ? 'activating' : 'activate')}</button>
     </div>
     <div class="btn-row">
-      <button class="btn primary" data-action="buy">${T('buyClary')}</button>
+      ${showBuy ? `<button class="btn primary" data-action="buy">${T('buyClary')}</button>` : ''}
       ${isLicensed(state) && !lic.grandfathered ? `<button class="btn ghost" data-action="free-up-device">${T('removeLicense')}</button>` : ''}
     </div>`;
 }
@@ -718,15 +729,34 @@ function packCard() {
     </div>`;
 }
 
+// The price for this device's checkout (euro or dollar), with the launch
+// price while the launch offer runs. Dutch uses a decimal comma.
+function priceLine() {
+  const p = productFor();
+  const fmt = (v) => (lang() === 'nl' ? v.replace('.', ',') : v);
+  return LAUNCH_OFFER
+    ? T('priceLaunch', { launch: fmt(p.launchPrice), price: fmt(p.price) })
+    : T('priceRegular', { price: fmt(p.price) });
+}
+
 function viewPaywall() {
+  const title = trialExhausted(state) ? T('paywallTitle') : T(trialLeft(state) === 1 ? 'trialLeftOne' : 'trialLeftMany', { n: trialLeft(state) });
   return `<header class="top with-back">
       <button class="icon-btn" data-action="close-paywall" aria-label="${T('back')}">‹</button>
-      <h1>${T('paywallTitle')}</h1>
+      <h1>${isLicensed(state) ? T('licenseUnlocked') : title}</h1>
     </header>
     <div class="card">
-      <p>${T('paywallExplain')}</p>
+      <p>${T(trialExhausted(state) ? 'paywallExplain' : 'trialLeftText')}</p>
+      <p><strong>${priceLine()}</strong></p>
+      <p>✓ ${T('perkPayOnce')}</p>
+      <p>✓ ${T('perkDataYours')}</p>
+      <p>✓ ${T('perkAllDevices')}</p>
+      <button class="btn primary big" data-action="buy">${T('buyClary')}</button>
+      <p class="fine">${T(buyRegion() === 'us' ? 'priceFineUs' : 'priceFineEu')}</p>
+    </div>
+    <div class="card">
       <p class="hint">${T('alreadyBought')}</p>
-      ${licenseCard()}
+      ${licenseCard(false)}
     </div>`;
 }
 

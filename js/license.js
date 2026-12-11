@@ -16,10 +16,14 @@ const GUMROAD_VERIFY_URL = 'https://api.gumroad.com/v2/licenses/verify';
 // Clary is sold as two Gumroad products with the same content: one priced in
 // euros (EU/rest of world) and one in dollars (US/Canada/Latin America). A
 // key from either unlocks the app, so verification tries both.
+// Prices are only shown in the app; Gumroad sets the real amount. The euro
+// prices include Dutch VAT (Gumroad adds VAT on top of the €10.74 base).
 export const PRODUCTS = {
-  eu: { id: 'PVLw1E9S04no61P4lHmWig==', url: 'https://cloubydigital.gumroad.com/l/clary' },
-  us: { id: 'twZrlWTTckaN7HUFe3mcXw==', url: 'https://cloubydigital.gumroad.com/l/clary-us' },
+  eu: { id: 'PVLw1E9S04no61P4lHmWig==', url: 'https://cloubydigital.gumroad.com/l/clary', price: '€12.99', launchPrice: '€9.99' },
+  us: { id: 'twZrlWTTckaN7HUFe3mcXw==', url: 'https://cloubydigital.gumroad.com/l/clary-us', price: '$14.99', launchPrice: '$9.99' },
 };
+// Set to false once the launch discount codes (first 50 sales) are used up.
+export const LAUNCH_OFFER = true;
 export const PACK_BUY_URL = 'https://REPLACE-ME.gumroad.com/l/REPLACE-WITH-PACK-SLUG';
 const PACK_PRODUCT_ID = 'REPLACE-WITH-GUMROAD-PACK-PRODUCT-ID';
 
@@ -35,6 +39,7 @@ export function buyRegion(timezone = deviceTimezone()) {
 }
 
 export const buyUrl = (timezone) => PRODUCTS[buyRegion(timezone)].url;
+export const productFor = (timezone) => PRODUCTS[buyRegion(timezone)];
 
 // Product ids to try for a key, the buyer's likely checkout first.
 function productOrder(preferred) {
@@ -46,10 +51,14 @@ function productOrder(preferred) {
 // pattern recognition itself switches on, so the trial ends right after the
 // app has shown what it can do.
 export const TRIAL_LIMIT = 14;
+// From this many check-ins on, Today gives a heads-up before the trial ends.
+export const TRIAL_WARN_AT = 10;
 
 export const trialUsed = (state) => Object.keys(state.entries).length;
 export const isLicensed = (state) => !!(state.license && state.license.valid);
 export const trialExhausted = (state) => !isLicensed(state) && trialUsed(state) >= TRIAL_LIMIT;
+export const trialLeft = (state) => Math.max(0, TRIAL_LIMIT - trialUsed(state));
+export const trialWarning = (state) => !isLicensed(state) && trialUsed(state) >= TRIAL_WARN_AT;
 
 async function verify(productId, licenseKey, incrementUsesCount) {
   const res = await fetch(GUMROAD_VERIFY_URL, {

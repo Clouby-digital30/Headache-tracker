@@ -135,3 +135,26 @@ test('revalidate keeps the last status when offline', async () => {
   await revalidate(state);
   assert.equal(state.license.valid, true);
 });
+
+// --- Heads-up before the trial ends, and prices per checkout -----------------
+import { trialLeft, trialWarning, TRIAL_WARN_AT, productFor } from '../js/license.js';
+
+test('the trial heads-up starts at TRIAL_WARN_AT check-ins and counts down to zero', () => {
+  assert.equal(trialWarning(withEntries(TRIAL_WARN_AT - 1)), false);
+  assert.equal(trialWarning(withEntries(TRIAL_WARN_AT)), true);
+  assert.equal(trialLeft(withEntries(TRIAL_WARN_AT)), TRIAL_LIMIT - TRIAL_WARN_AT);
+  assert.equal(trialLeft(withEntries(TRIAL_LIMIT + 3)), 0);
+});
+
+test('no trial heads-up once Clary is unlocked or grandfathered', () => {
+  const state = withEntries(TRIAL_LIMIT - 1);
+  state.license = { key: 'abc', valid: true };
+  assert.equal(trialWarning(state), false);
+  state.license = { key: null, valid: true, grandfathered: true };
+  assert.equal(trialWarning(state), false);
+});
+
+test('each checkout shows its own prices', () => {
+  assert.equal(productFor('Europe/Amsterdam').price, '€12.99');
+  assert.equal(productFor('America/New_York').launchPrice, '$9.99');
+});
