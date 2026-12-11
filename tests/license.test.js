@@ -158,6 +158,7 @@ test('each checkout shows its own prices', () => {
   assert.equal(productFor('Europe/Amsterdam').price, '€17.99');
   assert.equal(productFor('America/New_York').price, '$19.99');
   assert.equal(productFor('America/New_York').launchPrice, '$9.99');
+  assert.equal(productFor('Europe/Amsterdam').launchPrice, '€9.98');
 });
 
 // --- The "Garden & self-care" pack, also a euro and a dollar product ---------

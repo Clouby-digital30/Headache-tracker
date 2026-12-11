@@ -16,9 +16,11 @@ const GUMROAD_VERIFY_URL = 'https://api.gumroad.com/v2/licenses/verify';
 // euros (EU/rest of world) and one in dollars (US/Canada/Latin America). A
 // key from either unlocks the app, so verification tries both.
 // Prices are only shown in the app; Gumroad sets the real amount. The euro
-// prices include Dutch VAT (Gumroad adds VAT on top of the €14.87 base).
+// prices include Dutch VAT (Gumroad adds VAT on top of the €14.87 base). The
+// euro launch price is €9.98, not €9.99: with Gumroad's VAT rounding on a
+// discount, a Dutch buyer lands on either €9.98 or €10.00 (LAUNCH is €6.62 off).
 export const PRODUCTS = {
-  eu: { id: 'PVLw1E9S04no61P4lHmWig==', url: 'https://cloubydigital.gumroad.com/l/clary', price: '€17.99', launchPrice: '€9.99' },
+  eu: { id: 'PVLw1E9S04no61P4lHmWig==', url: 'https://cloubydigital.gumroad.com/l/clary', price: '€17.99', launchPrice: '€9.98' },
   us: { id: 'twZrlWTTckaN7HUFe3mcXw==', url: 'https://cloubydigital.gumroad.com/l/clary-us', price: '$19.99', launchPrice: '$9.99' },
 };
 // Set to false once the launch discount codes (first 100 sales each) are used up.

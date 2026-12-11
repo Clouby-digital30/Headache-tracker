@@ -126,8 +126,9 @@ same content, because Gumroad always adds VAT or sales tax on top of the price:
 | EU / rest of world | `/l/clary` | €14.87 | €17.99 in the Netherlands (21% VAT added by Gumroad) |
 | US / Canada / Latin America | `/l/clary-us` | $19.99 | $19.99, plus sales tax in states that charge it |
 
-Both auto-apply a launch discount for the first 100 sales each (`LAUNCH`: €6.61 off, so €9.99 incl.
-Dutch VAT; `LAUNCHUS`: $10 off, so $9.99).
+Both auto-apply a launch discount for the first 100 sales each (`LAUNCH`: €6.62 off, so €9.98 incl.
+Dutch VAT; `LAUNCHUS`: $10 off, so $9.99). The euro launch price is €9.98 rather than €9.99 because
+of how Gumroad rounds VAT on a discount: a Dutch buyer lands on either €9.98 or €10.00.
 
 There is still no server: the license check calls Gumroad's public `/v2/licenses/verify` endpoint
 straight from the browser - no secret key involved, unlike some alternatives (Payhip, for one,
