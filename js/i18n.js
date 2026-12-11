@@ -232,6 +232,10 @@ const UI = {
   // doctor report
   doctorReport: { en: 'Doctor report', nl: 'Artsenrapport' },
   printOrSave: { en: 'Print or save as PDF', nl: 'Afdrukken of opslaan als PDF' },
+  printShareHint: {
+    en: 'Your iPhone opens the share menu with the PDF: choose Print, Save to Files or Mail.',
+    nl: 'Je iPhone opent het deelmenu met de PDF: kies Druk af, Bewaar in Bestanden of Mail.',
+  },
   headacheReport: { en: 'Headache report', nl: 'Hoofdpijnrapport' },
   headacheReportFor: { en: 'Headache report for {name}', nl: 'Hoofdpijnrapport voor {name}' },
   toDate: { en: 'to', nl: 'tot' },

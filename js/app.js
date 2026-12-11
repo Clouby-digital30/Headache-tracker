@@ -15,7 +15,8 @@ import {
 import { gardenScene, flower, speciesFor } from './garden.js';
 import { deviceTimezone, timezoneOptions } from './suntime.js';
 import { barChart, compareBars, rankList } from './charts.js';
-import { download, toCsv, downloadSvgAsPng } from './export.js';
+import { download, downloadBlob, toCsv, downloadSvgAsPng } from './export.js';
+import { buildPdf, blocksFromReport } from './pdf.js';
 import { t, LOCALE } from './i18n.js';
 import * as reminders from './reminders.js';
 import {
@@ -609,6 +610,7 @@ function viewReport() {
       <h1>${T('doctorReport')}</h1>
     </header>
     <div class="btn-row no-print"><button class="btn primary" data-action="print">${T('printOrSave')}</button></div>
+    ${iosHomeScreen() ? `<p class="hint no-print">${T('printShareHint')}</p>` : ''}
     <article class="report card">
       <h2>${state.profile.name ? T('headacheReportFor', { name: esc(state.profile.name) }) : T('headacheReport')}</h2>
       <p>${niceDate(from, { day: 'numeric', month: 'long', year: 'numeric' })} ${T('toDate')} ${niceDate(to, { day: 'numeric', month: 'long', year: 'numeric' })} · ${T('daysRecorded', { n: s.logged })}</p>
@@ -732,6 +734,30 @@ function packCard() {
 
 // Prices are stored as '€12.99' / '$14.99'; Dutch screens use a decimal comma.
 const fmtPrice = (v) => (lang() === 'nl' ? v.replace('.', ',') : v);
+
+// An iPhone web app opened from the home screen ignores window.print(): the
+// button would do nothing at all. There Clary builds the PDF itself and opens
+// the share sheet, which offers Print, Save to Files and Mail. Safari and
+// other browsers keep their own print dialog (with "Save as PDF").
+const iosHomeScreen = () => window.navigator.standalone === true;
+
+function printReport() {
+  if (!iosHomeScreen()) { window.print(); return; }
+  const article = document.querySelector('article.report');
+  if (!article) return;
+  const { to } = rangeBounds();
+  const title = state.profile.name ? `${T('doctorReport')}, ${state.profile.name}` : T('doctorReport');
+  const bytes = buildPdf(blocksFromReport(article), { title, author: state.profile.name || '', footer: `Clary · ${title}` });
+  const name = `${lang() === 'nl' ? 'clary-artsenrapport' : 'clary-doctor-report'}-${to}.pdf`;
+  const file = new File([bytes], name, { type: 'application/pdf' });
+  // Built synchronously above, so the share sheet still counts as a response
+  // to the tap (iOS refuses to open it otherwise).
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file] }).catch(() => {}); // closing the sheet rejects; nothing to do
+  } else {
+    downloadBlob(name, file);
+  }
+}
 
 // The price for this device's checkout (euro or dollar), with the launch
 // price while the launch offer runs.
@@ -1302,7 +1328,7 @@ const actions = {
     commit();
     render();
   },
-  print: () => window.print(),
+  print: () => printReport(),
 };
 
 document.addEventListener('click', (ev) => {
