@@ -83,8 +83,9 @@ stored on the user's own device.
   lasts you, and it lets you know on Today once you've logged that many days with it since your
   last refill - counting logged days, not exact pill counts, since that's what Clary tracks.
 - **An optional "Garden & self-care" pack** (a separate, small one-time purchase): three extra
-  flower species interleaved into the garden, and a second deck of self-care cards - breathing
-  exercises for an active headache and short menopause-education notes - mixed into the daily card.
+  flower species interleaved into the garden, and twenty self-care cards (ten calming exercises for
+  an active headache, ten short notes about hormones, menopause and headaches) that join the daily
+  card and are always at hand in a self-care library under the garden, with favorites.
   See "Selling Clary" below.
 
 ## Run it
@@ -158,8 +159,10 @@ pasted in again later, on this or another device, at any time.
 ### The "Garden & self-care" pack (optional add-on)
 
 A second, separate one-time purchase (**€3.99** incl. Dutch VAT / **$3.99**), unlocking: three extra flower species
-(interleaved into the garden at 14/45/120 check-ins) and a second set of self-care cards (breathing
-exercises for an active headache, short menopause-education notes) mixed into the daily card. It
+(interleaved into the garden at 14/45/120 check-ins) and twenty self-care cards (ten calming
+exercises for an active headache, ten short notes about hormones, menopause and headaches, see
+`PACK_CARD_LIST` in `js/data.js` for their sources) that join the daily card and are always at hand
+in the self-care library (Garden → Open the library), where cards can be starred as favorites. It
 has no free trial and no grandfathering - it is new, so nobody already owns it by default. The
 pack only shows up in Settings once Clary itself is unlocked (or for early testers), so the first
 purchase is always Clary.

@@ -175,6 +175,14 @@ p:last-child { margin-bottom: 0; }
 .summary { font-size: 1.05rem; }
 
 .selfcare .quote, .quote { font-family: var(--serif); font-size: 1.15rem; line-height: 1.45; }
+.lib-head { margin: 22px 0 10px; }
+.lib-card { position: relative; padding-right: 60px; }
+.lib-card .fav {
+  position: absolute; top: 8px; right: 8px; width: 44px; height: 44px;
+  border: none; background: none; border-radius: 50%;
+  font-size: 1.5rem; line-height: 1; color: var(--ink-soft);
+}
+.lib-card .fav.on { color: var(--terracotta); }
 
 /* buttons */
 button { font: inherit; color: inherit; cursor: pointer; }

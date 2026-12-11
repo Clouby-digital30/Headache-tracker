@@ -548,9 +548,28 @@ const UI = {
   licenseErrorNetwork: { en: 'Could not reach the license server. Check your connection and try again.', nl: 'Kon de licentieserver niet bereiken. Controleer je verbinding en probeer het opnieuw.' },
 
   packTitle: { en: 'Garden & self-care pack', nl: 'Tuin- & zelfzorgpakket' },
+  selfcareLibrary: { en: 'Self-care library', nl: 'Zelfzorgbibliotheek' },
+  libraryTeaser: {
+    en: 'All the calming exercises and notes from your pack, whenever you need them.',
+    nl: 'Alle ontspanningsoefeningen en uitlegkaarten uit je pakket, wanneer je ze nodig hebt.',
+  },
+  openLibrary: { en: 'Open the library', nl: 'Open de bibliotheek' },
+  libraryIntro: {
+    en: 'Tap the star to keep a card with your favorites at the top.',
+    nl: 'Tik op het sterretje om een kaart bovenaan bij je favorieten te bewaren.',
+  },
+  libraryFavorites: { en: 'Your favorites', nl: 'Je favorieten' },
+  libraryCalm: { en: 'Calming exercises', nl: 'Ontspanningsoefeningen' },
+  libraryNotes: { en: 'About hormones and headaches', nl: 'Over hormonen en hoofdpijn' },
+  favAdd: { en: 'Add to favorites', nl: 'Bewaar als favoriet' },
+  favRemove: { en: 'Remove from favorites', nl: 'Haal uit favorieten' },
+  librarySources: {
+    en: 'General information, not medical advice. Talk to your doctor about your own situation. Sources: NHS, Mayo Clinic and NICE.',
+    nl: 'Algemene informatie, geen medisch advies. Bespreek je eigen situatie met je huisarts. Bronnen: NHS, Mayo Clinic en NICE.',
+  },
   packExplain: {
-    en: 'A one-time optional extra: more flower species for your garden, plus a set of breathing exercises for an active headache and short menopause-education notes mixed into your daily card.',
-    nl: 'Een eenmalige, optionele extra: meer bloemsoorten voor je tuin, plus een set ademhalingsoefeningen voor tijdens een hoofdpijnaanval en korte uitlegkaarten over de overgang, gemengd door je dagelijkse kaart.',
+    en: 'A one-time optional extra: three more flower species for your garden, ten calming exercises for when a headache hits and ten short notes about hormones and menopause. They turn up as your daily card and are always at hand in your own self-care library.',
+    nl: 'Een eenmalige, optionele extra: drie extra bloemsoorten voor je tuin, tien ontspanningsoefeningen voor tijdens een hoofdpijnaanval en tien korte uitlegkaarten over hormonen en de overgang. Ze komen langs als je dagelijkse kaart en staan altijd klaar in je eigen zelfzorgbibliotheek.',
   },
   packUnlocked: { en: 'The Garden & self-care pack is unlocked on this device.', nl: 'Het Tuin- & zelfzorgpakket is ontgrendeld op dit toestel.' },
   packLocked: { en: 'Not yet unlocked.', nl: 'Nog niet ontgrendeld.' },

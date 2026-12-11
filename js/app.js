@@ -1,7 +1,7 @@
 import {
   TRIGGER_GROUPS, PERIOD_LEVELS, HEADACHE_TYPES, DURATIONS, ONSET, LOCATIONS, HEADACHE_SYMPTOMS, IMPACT, RELIEF,
   MENO_SYMPTOMS, QUICK_MENO_SYMPTOMS, SEVERITY, STAGES, DERIVED_LABELS, MILESTONES, SPECIES, CARDS,
-  PACK_SPECIES, PACK_CARDS,
+  PACK_SPECIES, PACK_CARDS, PACK_CARD_LIST,
 } from './data.js';
 import {
   load, save, today, addDays, parseDate, toDateStr, emptyEntry, streaks, defaultState, normalize, backupDue,
@@ -696,7 +696,35 @@ function viewGarden() {
     ${allSpecies.filter((sp) => st.total >= sp.at && sp.meaning).map((sp) => `<p class="hint meaning">${esc(sp.meaning[lang()] || sp.meaning.en)}</p>`).join('')}</div>
     ${earned.length ? `<div class="card"><h2>${T('milestones')}</h2><ul class="milestones">${earned.map((m) =>
     `<li><strong>${esc(m.title[lang()] || m.title.en)}</strong><span>${esc(m.text[lang()] || m.text.en)}</span></li>`).join('')}</ul></div>` : ''}
-    <div class="card selfcare"><p class="eyebrow">${T('todaysCard')}</p><p class="quote">${esc(cardFor(today()))}</p></div>`;
+    <div class="card selfcare"><p class="eyebrow">${T('todaysCard')}</p><p class="quote">${esc(cardFor(today()))}</p></div>
+    ${isPackUnlocked(state, 'gardenCare') ? `<div class="card"><h2>${T('selfcareLibrary')}</h2><p class="hint">${T('libraryTeaser')}</p>
+      <button class="btn ghost" data-action="go" data-view="selfcare">${T('openLibrary')}</button></div>` : ''}`;
+}
+
+// The pack's self-care library: every exercise and note, always at hand,
+// with the user's starred cards on top. Without the pack it shows the pack
+// card instead (the garden only links here once the pack is unlocked).
+const favoriteCards = () => (Array.isArray(state.settings.favoriteCards) ? state.settings.favoriteCards : []);
+function viewSelfcare() {
+  const header = `<header class="top with-back">
+      <button class="icon-btn" data-action="go" data-view="garden" aria-label="${T('back')}">‹</button>
+      <h1>${T('selfcareLibrary')}</h1>
+    </header>`;
+  if (!isPackUnlocked(state, 'gardenCare')) return `${header}<div class="card"><h2>${T('packTitle')}</h2>${packCard()}</div>`;
+  const favs = favoriteCards();
+  const item = (c) => {
+    const on = favs.includes(c.id);
+    return `<div class="card selfcare lib-card"><p class="quote">${esc(c[lang()] || c.en)}</p>
+      <button class="fav${on ? ' on' : ''}" data-action="fav-card" data-id="${c.id}" aria-pressed="${on}" aria-label="${T(on ? 'favRemove' : 'favAdd')}">${on ? '★' : '☆'}</button></div>`;
+  };
+  const section = (title, cards) => (cards.length ? `<h2 class="lib-head">${title}</h2>${cards.map(item).join('')}` : '');
+  const starred = favs.map((id) => PACK_CARD_LIST.find((c) => c.id === id)).filter(Boolean);
+  return `${header}
+    <p class="hint">${T('libraryIntro')}</p>
+    ${section(T('libraryFavorites'), starred)}
+    ${section(T('libraryCalm'), PACK_CARD_LIST.filter((c) => c.kind === 'calm'))}
+    ${section(T('libraryNotes'), PACK_CARD_LIST.filter((c) => c.kind === 'note'))}
+    <p class="fine">${T('librarySources')}</p>`;
 }
 
 // Shared by Settings and the paywall: current status, a key-entry form, and
@@ -1030,6 +1058,7 @@ function showFlowerDay(date) {
 const VIEWS = {
   today: viewToday, checkin: viewCheckin, calendar: viewCalendar, insights: viewInsights,
   report: viewReport, garden: viewGarden, settings: viewSettings, paywall: viewPaywall, install: viewInstall,
+  selfcare: viewSelfcare,
 };
 function navItems() {
   return [['today', T('navToday')], ['calendar', T('navCalendar')], ['insights', T('navInsights')], ['garden', T('navGarden')], ['settings', T('navSettings')]];
@@ -1054,8 +1083,9 @@ function render(keepScroll = false) {
   $view.innerHTML = VIEWS[ui.view]();
   const hideNav = ui.view === 'checkin' || ui.view === 'report' || ui.view === 'install';
   $nav.hidden = hideNav;
+  const navOn = ui.view === 'selfcare' ? 'garden' : ui.view; // the library lives under the garden
   $nav.innerHTML = navItems().map(([id, label]) =>
-    `<button class="${ui.view === id ? 'on' : ''}" data-action="go" data-view="${id}" ${ui.view === id ? 'aria-current="page"' : ''}>
+    `<button class="${navOn === id ? 'on' : ''}" data-action="go" data-view="${id}" ${navOn === id ? 'aria-current="page"' : ''}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICONS[id]}</svg>
       <span>${label}</span></button>`).join('');
   document.body.dataset.view = ui.view;
@@ -1256,6 +1286,13 @@ const actions = {
     go('today');
   },
   'toggle-library': () => { ui.showLibrary = !ui.showLibrary; render(true); },
+  'fav-card': (el) => {
+    const id = el.dataset.id;
+    const favs = favoriteCards();
+    state.settings.favoriteCards = favs.includes(id) ? favs.filter((x) => x !== id) : [...favs, id];
+    save(state);
+    render(true);
+  },
   'toggle-favorite-meno': (el) => {
     const id = el.dataset.id;
     const list = state.settings.favoriteMeno;

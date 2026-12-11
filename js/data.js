@@ -380,32 +380,80 @@ export const PACK_SPECIES = [
   { id: 'iris', name: { en: 'iris', nl: 'iris' }, at: 120 },
 ];
 
-// Extra self-care cards for the pack: short breathing exercises for use
-// during an active headache, and short menopause-education notes. Folded
-// into the same daily rotation as CARDS once purchased.
+// Extra self-care cards for the pack. Each has a stable id (favorites are
+// stored by id, so never rename or reuse one) and a kind: 'calm' for short
+// exercises to use during a headache, 'note' for short notes about hormones,
+// menopause and headaches. Once purchased they join the daily card rotation
+// and are always at hand in the self-care library. General information, not
+// medical advice. Sources for the notes and the later exercises: NHS (migraine;
+// menopause, things you can do), Mayo Clinic (migraines: simple steps; headaches
+// and hormones), NICE CG150 (medication overuse headache). New cards go at the
+// end so the order of the earlier ones stays the same.
+export const PACK_CARD_LIST = [
+  { id: 'calm-446', kind: 'calm',
+    en: 'In through the nose for four counts, hold for four, out through the mouth for six. Repeat five times.',
+    nl: 'Vier tellen in door je neus, vier tellen vasthouden, zes tellen uit door je mond. Herhaal dit vijf keer.' },
+  { id: 'calm-fingers', kind: 'calm',
+    en: 'Breathe in slowly while you count to four fingers on one hand, one finger at a time. Then breathe out the same way.',
+    nl: 'Adem langzaam in terwijl je met één vinger tegelijk vier vingers van één hand telt. Adem op dezelfde manier weer uit.' },
+  { id: 'calm-candle', kind: 'calm',
+    en: 'Picture a candle an arm’s length away. Breathe in gently, then breathe out as if you were making the flame flicker without blowing it out.',
+    nl: 'Stel je een kaars op armlengte afstand voor. Adem zachtjes in, en blaas dan uit alsof je de vlam laat flakkeren zonder hem uit te blazen.' },
+  { id: 'calm-release', kind: 'calm',
+    en: 'Drop your shoulders, unclench your jaw, soften your eyebrows - in that order. Hold each for one breath.',
+    nl: 'Laat je schouders zakken, ontspan je kaak, en ontspan je wenkbrauwen - in die volgorde. Houd elke stap één ademhaling vast.' },
+  { id: 'calm-ground', kind: 'calm',
+    en: 'Press your feet flat on the floor. Notice their full weight for five slow breaths. This is called grounding.',
+    nl: 'Zet je voeten plat op de grond. Voel vijf rustige ademhalingen lang hun volle gewicht. Dit heet aarden.' },
+  { id: 'note-uneven', kind: 'note',
+    en: 'Hormone levels shift unevenly in perimenopause, not in one smooth decline - which is part of why some weeks feel harder than others.',
+    nl: 'Hormoonspiegels schommelen tijdens de perimenopauze ongelijkmatig, niet in één geleidelijke daling - dat is mede waarom sommige weken zwaarder voelen dan andere.' },
+  { id: 'note-hot-flashes', kind: 'note',
+    en: 'Hot flashes are linked to a narrowed "thermoneutral zone" in the brain, so smaller temperature changes trigger a bigger response.',
+    nl: 'Opvliegers hangen samen met een versmalde "thermoneutrale zone" in de hersenen, waardoor kleinere temperatuurveranderingen al een grotere reactie geven.' },
+  { id: 'note-migraine-menopause', kind: 'note',
+    en: 'Migraine becomes more common right before menopause for many people, then often eases afterward, as hormone levels settle rather than fluctuate.',
+    nl: 'Migraine komt bij veel mensen vaker voor vlak voor de menopauze, en neemt daarna vaak weer af, zodra hormoonspiegels zich stabiliseren in plaats van schommelen.' },
+  { id: 'note-sleep', kind: 'note',
+    en: 'Poor sleep and headaches often feed each other - improving one, even slightly, tends to help the other.',
+    nl: 'Slechte slaap en hoofdpijn versterken elkaar vaak - het een verbeteren, al is het maar een klein beetje, helpt meestal ook het ander.' },
+  { id: 'note-not-willpower', kind: 'note',
+    en: 'None of this is about willpower. Fluctuating hormones genuinely change how your body responds to stress, heat and pain.',
+    nl: 'Niets hiervan gaat over wilskracht. Schommelende hormonen veranderen daadwerkelijk hoe je lichaam reageert op stress, warmte en pijn.' },
+  { id: 'calm-box', kind: 'calm',
+    en: 'Box breathing: in for four, hold for four, out for four, hold for four. Four rounds, at your own pace.',
+    nl: 'Vierkant ademen: vier tellen in, vier vast, vier uit, vier vast. Vier rondes, in je eigen tempo.' },
+  { id: 'calm-dark', kind: 'calm',
+    en: 'Dim the lights and your screen, put your phone face down and lie down if you can. Light and sound can make the pain feel worse, so rest counts too.',
+    nl: 'Dim het licht en je scherm, leg je telefoon omgekeerd neer en ga liggen als dat kan. Licht en geluid kunnen de pijn erger laten voelen, dus rust telt ook.' },
+  { id: 'calm-pack', kind: 'calm',
+    en: 'A cool pack or a damp cloth on your forehead, or warmth on your neck and shoulders. Notice which feels better today, and breathe slowly while it rests there.',
+    nl: 'Een koud kompres of een natte washand op je voorhoofd, of warmte op je nek en schouders. Merk welke vandaag fijner voelt, en adem rustig terwijl het daar ligt.' },
+  { id: 'calm-fist', kind: 'calm',
+    en: 'Make a fist for five seconds, then let go and feel the difference. Do the same with your shoulders, then your feet. Sit quietly for a minute afterwards.',
+    nl: 'Maak vijf tellen een vuist, laat los en voel het verschil. Doe hetzelfde met je schouders, en daarna met je voeten. Blijf daarna een minuutje rustig zitten.' },
+  { id: 'calm-senses', kind: 'calm',
+    en: 'Close your eyes. Name four sounds you can hear, three things you can feel, two things you can smell, and take one slow breath.',
+    nl: 'Sluit je ogen. Noem vier geluiden die je hoort, drie dingen die je voelt, twee dingen die je ruikt, en neem één rustige ademhaling.' },
+  { id: 'note-estrogen-drop', kind: 'note',
+    en: 'A drop in estrogen just before a period is a well-known migraine trigger. In perimenopause these drops can come more often and less predictably.',
+    nl: 'Een daling van oestrogeen vlak voor de menstruatie is een bekende trigger voor migraine. In de perimenopauze komen die dalingen vaker en minder voorspelbaar.' },
+  { id: 'note-menstrual-migraine', kind: 'note',
+    en: 'Migraine attacks just before or during a period are called menstrual migraines. They are often longer and more severe than other attacks, so noting your cycle helps.',
+    nl: 'Migraineaanvallen vlak voor of tijdens de menstruatie heten menstruele migraine. Ze duren vaak langer en zijn heftiger dan andere aanvallen, daarom helpt het om ook je cyclus bij te houden.' },
+  { id: 'note-painkillers', kind: 'note',
+    en: 'Taking headache medicine on more than 10 to 15 days a month can itself cause more headaches. Clary\'s report shows your painkiller days, so you can talk about it with your doctor.',
+    nl: 'Op meer dan 10 tot 15 dagen per maand hoofdpijnmedicijnen nemen kan zelf meer hoofdpijn geven. Het rapport van Clary laat je pijnstillerdagen zien, zodat je het met je huisarts kunt bespreken.' },
+  { id: 'note-routine', kind: 'note',
+    en: 'Skipping meals and too much caffeine are common migraine triggers. Regular meals, enough sleep and enough to drink are among the simplest things that help.',
+    nl: 'Maaltijden overslaan en te veel cafeïne zijn bekende migrainetriggers. Regelmatig eten, genoeg slapen en genoeg drinken horen bij de eenvoudigste dingen die helpen.' },
+  { id: 'note-night-sweats', kind: 'note',
+    en: 'For hot flashes and night sweats, small things can help: a cool bedroom, light layers, a fan or a cold drink, and noticing triggers like spicy food, hot drinks and alcohol.',
+    nl: 'Bij opvliegers en nachtzweten helpen kleine dingen: een koele slaapkamer, luchtige laagjes, een ventilator of een koud drankje, en letten op triggers zoals pittig eten, warme dranken en alcohol.' },
+];
+
+// The same cards as plain text per language, for the daily rotation.
 export const PACK_CARDS = {
-  en: [
-    'In through the nose for four counts, hold for four, out through the mouth for six. Repeat five times.',
-    'Breathe in slowly while you count to four fingers on one hand, one finger at a time. Then breathe out the same way.',
-    'Picture a candle an arm’s length away. Breathe in gently, then breathe out as if you were making the flame flicker without blowing it out.',
-    'Drop your shoulders, unclench your jaw, soften your eyebrows - in that order. Hold each for one breath.',
-    'Press your feet flat on the floor. Notice their full weight for five slow breaths. This is called grounding.',
-    'Hormone levels shift unevenly in perimenopause, not in one smooth decline - which is part of why some weeks feel harder than others.',
-    'Hot flashes are linked to a narrowed "thermoneutral zone" in the brain, so smaller temperature changes trigger a bigger response.',
-    'Migraine becomes more common right before menopause for many people, then often eases afterward, as hormone levels settle rather than fluctuate.',
-    'Poor sleep and headaches often feed each other - improving one, even slightly, tends to help the other.',
-    'None of this is about willpower. Fluctuating hormones genuinely change how your body responds to stress, heat and pain.',
-  ],
-  nl: [
-    'Vier tellen in door je neus, vier tellen vasthouden, zes tellen uit door je mond. Herhaal dit vijf keer.',
-    'Adem langzaam in terwijl je met één vinger tegelijk vier vingers van één hand telt. Adem op dezelfde manier weer uit.',
-    'Stel je een kaars op armlengte afstand voor. Adem zachtjes in, en blaas dan uit alsof je de vlam laat flakkeren zonder hem uit te blazen.',
-    'Laat je schouders zakken, ontspan je kaak, en ontspan je wenkbrauwen - in die volgorde. Houd elke stap één ademhaling vast.',
-    'Zet je voeten plat op de grond. Voel vijf rustige ademhalingen lang hun volle gewicht. Dit heet aarden.',
-    'Hormoonspiegels schommelen tijdens de perimenopauze ongelijkmatig, niet in één geleidelijke daling - dat is mede waarom sommige weken zwaarder voelen dan andere.',
-    'Opvliegers hangen samen met een versmalde "thermoneutrale zone" in de hersenen, waardoor kleinere temperatuurveranderingen al een grotere reactie geven.',
-    'Migraine komt bij veel mensen vaker voor vlak voor de menopauze, en neemt daarna vaak weer af, zodra hormoonspiegels zich stabiliseren in plaats van schommelen.',
-    'Slechte slaap en hoofdpijn versterken elkaar vaak - het een verbeteren, al is het maar een klein beetje, helpt meestal ook het ander.',
-    'Niets hiervan gaat over wilskracht. Schommelende hormonen veranderen daadwerkelijk hoe je lichaam reageert op stress, warmte en pijn.',
-  ],
+  en: PACK_CARD_LIST.map((c) => c.en),
+  nl: PACK_CARD_LIST.map((c) => c.nl),
 };

@@ -39,6 +39,7 @@ export function defaultState() {
       favoriteMeno: [], // up to 3 menopause-symptom ids: always get their own Insights/report card
       medRefill: {}, // { [medication name]: days' worth per refill, e.g. 30 } - only set for meds the user opted into
       timezone: '', // IANA name the user chose for the garden's day/night sky; '' = use the device's own
+      favoriteCards: [], // ids of self-care library cards the user starred (see PACK_CARD_LIST in js/data.js)
     },
     entries: {}, // 'YYYY-MM-DD' -> entry
     seenMilestones: [],
